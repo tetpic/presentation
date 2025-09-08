@@ -6,7 +6,6 @@ interface Props {
 }
 
 export default function ClientPWAProvider (props: Props) {
-
   return (<PWAProvider>
     {props.children}
   </PWAProvider>)

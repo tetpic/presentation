@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Card, db } from '../../../../components/database/db'
 import styles from './card.module.scss'
 import classNames from 'classnames'
-import { EyeOutlined } from '@ant-design/icons'
+import { EyeOutlined, RightOutlined } from '@ant-design/icons'
 import Input from 'antd/es/input/Input'
 
 interface Props extends Card {
@@ -59,8 +59,8 @@ export default function CardComponent(props: Props) {
         }
         {props.hardMode && !props.reverseMode &&
           <div className={styles.hardModeInput}>
-            <Input value={inputState} onChange={(e) => setInputState(e.target.value)} />
-            <button onClick={checkWord} className={styles.button}>{'>'}</button>
+            <Input className={styles.input} value={inputState} onChange={(e) => setInputState(e.target.value)} />
+            <button onClick={checkWord} className={styles.button}><RightOutlined /></button>
           </div>
         }
       </div>

@@ -85,3 +85,12 @@
 .formWrapper {
   margin-top: auto;
 }
+
+.version {
+  font-size: 12px;
+  font-family: $electrolize;
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  opacity: 0.5;
+}

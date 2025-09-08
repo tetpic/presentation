@@ -1,3 +1,4 @@
+import { CloseOutlined } from '@ant-design/icons'
 import styles from './removeButton.module.scss'
 
 interface Props {
@@ -10,6 +11,6 @@ export default function RemoveButton(props: Props) {
     e.preventDefault()
     e.stopPropagation()
     props.onClick()
-  }}>X</button>
+  }}><CloseOutlined /></button>
 )
 }

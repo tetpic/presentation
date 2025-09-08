@@ -26,7 +26,7 @@ export default function Settings(props: Props) {
       methods.setValue('hardMode', settings?.[0].hardMode)
       methods.setValue('alwaysShuffleCards', settings?.[0].alwaysShuffleCards)
       methods.setValue('theme', settings?.[0].theme)
-      methods.setValue('language', settings?.[0].language)
+      // methods.setValue('language', settings?.[0].language)
       methods.setValue('cardInitialSide', settings?.[0].cardInitialSide)
     }
   }, [settings])
@@ -43,10 +43,10 @@ export default function Settings(props: Props) {
     name: 'theme',
     control: methods.control
   })
-  const languageController = useController({
-    name: 'language',
-    control: methods.control
-  })
+  // const languageController = useController({
+  //   name: 'language',
+  //   control: methods.control
+  // })
   const cardInitialSideController = useController({
     name: 'cardInitialSide',
     control: methods.control
@@ -105,7 +105,7 @@ export default function Settings(props: Props) {
         />
       </label>
 
-      <label >
+      {/* <label >
         <p>Язык приложения</p>
         <Select 
         {...languageController.field}
@@ -114,7 +114,7 @@ export default function Settings(props: Props) {
         className={styles.input}
         options={[{ value: 'en', label: <span>English</span> }, { value: 'ru', label: <span>Русский</span> }]} 
         />
-      </label>
+      </label> */}
       <label >
         <p>Сторона карточки</p>
         <Select 
@@ -129,5 +129,8 @@ export default function Settings(props: Props) {
       <button type='submit' className={styles.submit}>Сохранить</button>
 
     </form>
+    <p className={styles.version}>
+      version: 0.16.0
+    </p>
   </div>)
 }

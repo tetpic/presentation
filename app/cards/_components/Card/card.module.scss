@@ -5,6 +5,10 @@
   perspective: 1400px
 }
 
+.input {
+  font-size: 16px !important;
+}
+
 .cardWrapper {
   display: flex;
   flex-direction: column;
@@ -97,7 +101,7 @@
 
 .views {
   position: absolute;
-  bottom: 16px;
+  top: 16px;
   left: 16px;
   color: gray;
   font-size: 12px;
@@ -105,7 +109,7 @@
 
 .hardModeInput {
   position: absolute;
-  bottom: 40px;
+  bottom: 14px;
   width: 100%;
   display: flex;
   column-gap: 8px;
@@ -115,5 +119,11 @@
     @include blueButton;
     line-height: 4px;
     border-radius: 6px;
+    padding: 10px;
+
+    * {
+      color: white;
+    }
+
   }
 }

@@ -9,6 +9,7 @@ import RemoveButton from "../_components/RemoveButton/removeButton"
 import { useRouter } from "next/navigation"
 import { uploadFile } from "../_components/utils/uploadFile"
 import CardsMenu from "../_components/Menu/menu"
+import { PlusOutlined } from "@ant-design/icons"
 
 interface Props {
 }
@@ -98,7 +99,7 @@ export default function SetList(props: Props) {
                 e.preventDefault()
                 e.stopPropagation()
                 addCardsToSetList(set)
-              }}>+</button>
+              }}><PlusOutlined /></button>
             </Link>
           )
           ) 
