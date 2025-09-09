@@ -1,4 +1,3 @@
-"use client"
 import s from "./about.module.scss"
 import { concatStrings } from "../../helpers/common"
 import MainHeader from "../mainHeader/header"
@@ -8,13 +7,6 @@ export default function About () {
   
     return <>
     <MainHeader/>
-        {/* <section className={s.about}>          
-            <picture className={s.about__background}>
-                <img src={'/images/wires.svg'}  alt="wires background"/>
-            </picture>
-        </section> */}
-        {/* <section className={s.gallery}>           
-        </section> */}
         <section className={s.project}>
             <div className="content">
                 <div className={s.project__description}>
