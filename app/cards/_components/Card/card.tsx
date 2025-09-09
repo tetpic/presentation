@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Card, db } from '../../../../components/database/db'
 import styles from './card.module.scss'
 import classNames from 'classnames'
@@ -15,6 +15,7 @@ interface Props extends Card {
 export default function CardComponent(props: Props) {
   const [active, setActive] = useState(props.reverseMode)
   const [inputState, setInputState] = useState('')
+  const isRotated = useRef<boolean>(false)
 
   useEffect(()=>{
     setActive(props.reverseMode)
@@ -22,7 +23,10 @@ export default function CardComponent(props: Props) {
 
   const sendDataAndRotate = () => {
     const views = Number(props.statistics?.views || 0) + 1
-    db.cards.update(props.id, {statistics: {...props.statistics, views: views.toString()}})
+    if(!isRotated.current) {      
+      db.cards.update(props.id, {statistics: {...props.statistics, views: views.toString()}})
+      isRotated.current = true
+    }
     setActive(!active)
   }
 

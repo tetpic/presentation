@@ -130,7 +130,7 @@ export default function Settings(props: Props) {
 
     </form>
     <p className={styles.version}>
-      version: 0.20.0
+      version: 0.20.1
     </p>
   </div>)
 }
