@@ -111,6 +111,17 @@
       margin-right: 12px;
     }
   }
+}
 
-
+.openedCounter {
+  background-color: green;
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  font-family: $electrolize;
+  padding: 6px;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0.4;
+  font-size: 12px;
 }

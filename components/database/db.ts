@@ -10,7 +10,8 @@ interface Card {
   setName: string;
   setLabel: string;
   statistics?: {
-    views: string
+    views: string,
+    visible: boolean
   }
 }
 

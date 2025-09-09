@@ -1,0 +1,22 @@
+  .switchVisibility {
+    border-radius: 50%;
+    border: rgb(103, 174, 255) 1px solid;
+    width: 34px;
+    height: 34px;
+    background-color: rgba(113, 134, 255, 0.356);
+    position: absolute;
+    top: 6px;
+    right: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    path {
+      color: white;
+    }
+
+    span {
+      margin: unset !important;
+    }
+  }

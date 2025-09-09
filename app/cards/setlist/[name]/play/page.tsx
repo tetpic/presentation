@@ -6,7 +6,6 @@ import CardsLayout from '../../../_components/Layout/layout'
 import CardComponent from '../../../_components/Card/card'
 import styles from './page.module.scss'
 import EmptyParagraph from '../../../_components/EmptyParagraph/empty'
-import { Switch } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { shuffleArray } from '../../../_components/utils/shuffleArray'
 interface Props {
@@ -18,7 +17,9 @@ export default function SetListPlay(props: Props) {
   const cards = useLiveQuery(() => db.cards.where('setName').equals(setName).toArray());
   const userSettings = useLiveQuery(() => db.userSettings.toArray());
   const [randomCards, setRandomCardsState] = useState<Card[] | null>(null)
+  const [openedCounter, setOpenedCounter] = useState<number>(0)
   const isInitialSuffled = useRef(false)
+
   
 
   const shuffleCards = (needShuffle: boolean) => {
@@ -46,16 +47,28 @@ export default function SetListPlay(props: Props) {
         <CardsLayout>
         {
           (randomCards || cards).map((card, index) => {
+            if(card.statistics?.visible !== false) {
             return (
               <CardComponent 
               key={index} 
               {...card} 
               reverseMode={userSettings?.[0]?.cardInitialSide === 'back'}
               hardMode={userSettings?.[0]?.hardMode === 'true'}
+              onOpen={() => {
+                setOpenedCounter(state => state + 1)
+              }}
               />)
-            })
+            }
+            else {
+              return null
+            }
+          })
           }
         </CardsLayout>
+      }
+      {
+        userSettings?.[0]?.hardMode && cards.length > 0 &&
+        <div className={styles.openedCounter}>{openedCounter} / {cards?.filter(crd => crd.statistics?.visible !== false).length}</div>
       }
     </div>
   </>)

@@ -8,6 +8,7 @@ import styles from './page.module.scss'
 import EmptyParagraph from '../../../_components/EmptyParagraph/empty'
 import RemoveButton from '../../../_components/RemoveButton/removeButton'
 import { uploadFile } from '../../../_components/utils/uploadFile'
+import HideButton from '../../../_components/HideButton'
 interface Props {
 }
 
@@ -22,6 +23,8 @@ export default function SetListReview(props: Props) {
     db.cards.delete(id).then(res => {
     })
   }
+
+  console.log(cards)
 
 
 
@@ -56,6 +59,11 @@ export default function SetListReview(props: Props) {
     })
   }
 
+  const switchVisibility = (card: Card) => {
+    const isVisible = card.statistics?.visible !== false
+    db.cards.update(card.id, {statistics: {...card.statistics, visible: !isVisible}})
+  }
+
 
 
   return (<>
@@ -71,8 +79,10 @@ export default function SetListReview(props: Props) {
         cards.map((card, index) => {
           return (
             <div key={card.id + index} className={styles.cardInfo}>
+              <p>{card.statistics?.visible}</p>
               <p><span>{card.faceLang}:</span> {card.face} </p>
               <p><span>{card.backLang}:</span> {card.back} </p>
+              <HideButton onClick={() => switchVisibility(card)} visible={card.statistics?.visible !== false}/>
               <RemoveButton onClick={() => removeItem(card.id)}/>
             </div>
           )

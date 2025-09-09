@@ -9,6 +9,7 @@ import Input from 'antd/es/input/Input'
 interface Props extends Card {
   reverseMode?: boolean
   hardMode? : boolean
+  onOpen?: () => void
 }
 
 export default function CardComponent(props: Props) {
@@ -21,7 +22,7 @@ export default function CardComponent(props: Props) {
 
   const sendDataAndRotate = () => {
     const views = Number(props.statistics?.views || 0) + 1
-    db.cards.update(props.id, {statistics: {views: views.toString()}})
+    db.cards.update(props.id, {statistics: {...props.statistics, views: views.toString()}})
     setActive(!active)
   }
 
@@ -38,12 +39,14 @@ export default function CardComponent(props: Props) {
     }
     if(props.reverseMode) {
       if(inputState === props.face ) {
-        sendDataAndRotate()      
+        sendDataAndRotate()   
+        props.onOpen?.()   
       }
     }
     if(!props.reverseMode) {
       if(inputState === props.back ) {
-        sendDataAndRotate()      
+        sendDataAndRotate()     
+        props.onOpen?.()   
       }
     }
   }
