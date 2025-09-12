@@ -67,7 +67,7 @@ export default function SetListPlay(props: Props) {
         </CardsLayout>
       }
       {
-        userSettings?.[0]?.hardMode && cards &&cards?.length > 0 &&
+        userSettings?.[0]?.hardMode === 'true' && cards && cards?.length > 0 &&
         <div className={styles.openedCounter}>{openedCounter} / {cards?.filter(crd => crd.statistics?.visible !== false).length}</div>
       }
     </div>

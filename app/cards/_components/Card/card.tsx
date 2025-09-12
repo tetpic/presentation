@@ -80,8 +80,8 @@ export default function CardComponent(props: Props) {
         }
         {props.hardMode && props.reverseMode &&
           <div className={styles.hardModeInput}>
-            <Input value={inputState} onChange={(e) => setInputState(e.target.value)} />
-            <button onClick={checkWord} className={styles.button}>{'>'}</button>
+            <Input className={styles.input} value={inputState} onChange={(e) => setInputState(e.target.value)} />
+            <button onClick={checkWord} className={styles.button}><RightOutlined /></button>
           </div>
         }
       </div>

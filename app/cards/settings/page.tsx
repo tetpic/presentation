@@ -64,6 +64,12 @@ export default function Settings(props: Props) {
     alert('Настройки успешно сохранены')
   }
 
+  const refreshApp = () => {
+    if(window) {
+      window.location.reload();
+    }
+  }
+
   return (<div className={styles.root}> 
     <p className={styles.title}>
         Настройки
@@ -129,8 +135,11 @@ export default function Settings(props: Props) {
       <button type='submit' className={styles.submit}>Сохранить</button>
 
     </form>
+    <button type='button' className={styles.refresh} onClick={() => {
+      refreshApp()
+    }}>Обновить приложение</button>
     <p className={styles.version}>
-      version: 0.20.1
+      version: 0.20.2
     </p>
   </div>)
 }
