@@ -1,4 +1,4 @@
-const CACHE_NAME = "html-cache-v2";
+const CACHE_NAME = "html-cache-v3";
 const STATIC_ASSETS_CACHE = "static-assets-v2";
 const CACHE_WHITELIST = [CACHE_NAME, STATIC_ASSETS_CACHE];
 const TTL = 24 * 60 * 60 * 1000; // 24 hours

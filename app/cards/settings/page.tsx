@@ -5,6 +5,7 @@ import styles from './page.module.scss'
 import { SubmitHandler, useController, useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { Select, Switch } from 'antd';
+import { usePWAStatus } from "next-pwa-pack";
 
 interface Props {
 }
@@ -14,6 +15,8 @@ interface FormInputs extends Omit<UserSettings, 'id'> {
 
 export default function Settings(props: Props) {
   const settings: UserSettings[] = useLiveQuery(() => db.userSettings.toArray());
+  const pwaStatus = usePWAStatus();
+  
 
   const methods = useForm<FormInputs>({
     defaultValues: {
@@ -65,9 +68,12 @@ export default function Settings(props: Props) {
   }
 
   const refreshApp = () => {
-    if(window) {
-      window.location.reload();
-    }
+    pwaStatus.update()
+    setTimeout(() => {
+      if(window) {
+        window.location.reload();
+      }
+    }, 2000)
   }
 
   return (<div className={styles.root}> 
@@ -139,7 +145,7 @@ export default function Settings(props: Props) {
       refreshApp()
     }}>Обновить приложение</button>
     <p className={styles.version}>
-      version: 0.20.2
+      version: 0.20.3 {pwaStatus.online ? 'online' : 'offline'}
     </p>
   </div>)
 }
