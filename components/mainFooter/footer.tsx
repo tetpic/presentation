@@ -1,4 +1,5 @@
 "use client"
+import { contactEmail } from "../contact";
 import s from "./footer.module.scss"
 import { useEffect, useRef } from "react"
 import { concatStrings } from "../../helpers/common"
@@ -45,7 +46,7 @@ export default function MainFooter () {
                 </div>
                 <p className={s.footer__contactsLogo}>Contacts:</p>
                 <div className={s.footer__contactsWrapper} ref={contactsElement}>                 
-                    <p className={concatStrings([s.footer__contact, s.footer__contact_effect])}>mail: bull1604@yandex.ru</p>
+                    <p className={concatStrings([s.footer__contact, s.footer__contact_effect])} data-contact={`mail: ${contactEmail}`}>mail: {contactEmail}</p>
                     <p className={s.footer__contact}>telegram: @rabustes</p>
                 </div>
             </div>

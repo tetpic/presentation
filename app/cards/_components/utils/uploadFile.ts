@@ -1,31 +1,23 @@
-export async function uploadFile(): Promise<any> {
-  return new Promise((resolve, reject) => {
-    // Создаем элемент input
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.accept = '.ttpc';  // Ограничиваем выбор файла только JSON
+import { decodeTtpc } from "./ttpc";
 
-    fileInput.onchange = (event: any) => {
-      const file = event.target.files?.[0]; // Получаем файл
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = function(e) {
-              try {
-                  const jsonString = e.target.result as string; // Получаем содержимое файла
-                  const jsonObject = JSON.parse(jsonString); // Преобразуем строку в объект (если нужно)
-                  resolve(jsonObject); // Разрешаем промис с объектом
-              } catch (error) {
-                  reject('Ошибка разбора JSON: ' + error); // Отклоняем промис с ошибкой
-              }
-          };
-          reader.onerror = function() {
-              reject('Ошибка чтения файла'); // Отклоняем промис при ошибке чтения
-          };
-          reader.readAsText(file); // Читаем файл как текст
-        } else {
-          reject('Файл не выбран'); // Отклоняем промис, если файл не выбран
-        }
-      };
-      fileInput.click(); // Открываем диалог выбора файла
-    });
+export async function uploadFile(): Promise<any> {
+  return new Promise((resolve,reject)=>{
+    const input=document.createElement("input");
+    input.type="file";
+    input.accept=".ttpc,application/octet-stream";
+    input.onchange=async()=>{
+      const file=input.files?.[0];
+      if(!file) {reject(new Error("Файл не выбран."));return}
+      if(file.size>16*1024*1024) {reject(new Error("Файл слишком большой."));return}
+      try {
+        const result=await decodeTtpc(new Uint8Array(await file.arrayBuffer()));
+        if(!result || typeof result!=="object" || Array.isArray(result)) throw new Error("Неверная структура файла.");
+        resolve(result);
+      } catch(error) {
+        reject(error instanceof Error?error:new Error("Не удалось прочитать файл."));
+      }
+    };
+    input.oncancel=()=>reject(new Error("Файл не выбран."));
+    input.click();
+  });
 }

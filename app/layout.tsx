@@ -2,13 +2,16 @@ import { Suspense } from "react";
 import ClientPWAProvider from "../components/pwaProvider/pwaProvider";
 import { Providers } from "../redux/provider";
 
-import "./main.scss"
+import { siteUrl } from "../helpers/metadata";
+import "./main.scss";
+
+export const metadata = { metadataBase: siteUrl };
 
 
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
     return (
-      <html lang="en">
+      <html lang="ru">
         <body data-theme="dark">  
           <ClientPWAProvider>
             <Providers>  

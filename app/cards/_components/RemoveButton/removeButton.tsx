@@ -7,7 +7,7 @@ interface Props {
 
 export default function RemoveButton(props: Props) {
 
-  return (<button className={styles.remove} type='button' onClick={(e) => {
+  return (<button aria-label="Удалить" title="Удалить" className={styles.remove} type='button' onClick={(e) => {
     e.preventDefault()
     e.stopPropagation()
     props.onClick()

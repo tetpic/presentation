@@ -1,123 +1,78 @@
 'use client'
-import { useParams } from 'next/navigation'
+import Link from 'next/link'
 import { Card, db } from '../../../../../components/database/db'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useForm } from 'react-hook-form'
 import CardsMenu from '../../../_components/Menu/menu'
 import styles from './page.module.scss'
-import EmptyParagraph from '../../../_components/EmptyParagraph/empty'
+import ui from '../../../cards.module.scss'
 import RemoveButton from '../../../_components/RemoveButton/removeButton'
 import { uploadFile } from '../../../_components/utils/uploadFile'
 import HideButton from '../../../_components/HideButton'
-interface Props {
-}
 
-type FormInputs = Omit<Card, 'id'>
+type Fields = Pick<Card,'face'|'back'|'imageLink'>
 
-export default function SetListReview(props: Props) {
-  const setName = useParams().name
-  const setItem = useLiveQuery(() => db.sets.where('name').equals(setName).first());
-  const cards = useLiveQuery(() => db.cards.where('setName').equals(setName).toArray());
+export default function SetListReview({params}:{params:{name:string}}) {
+  const setName = params.name
+  const set = useLiveQuery(()=>db.sets.where('name').equals(setName).first(),[setName])
+  const cards = useLiveQuery(()=>db.cards.where('setName').equals(setName).toArray(),[setName])
+  const methods = useForm<Fields>()
 
-  const removeItem = (id: number) => {
-    db.cards.delete(id).then(res => {
-    })
-  }
+  if (!set) return <Link href="/cards/setlist" className={ui.back}>← Все наборы</Link>
+  const common = {setName,setLabel:set.label,faceLang:set.faceLang,backLang:set.backLang}
 
-  console.log(cards)
-
-
-
-  const methods = useForm<FormInputs>()
-
-  const onSubmit = async (data: FormInputs) => {
-    const dataToSend = {
-      ...data,
-      setName: setName,
-      seLabel: setItem?.label,
-      faceLang: setItem?.faceLang,
-      backLang: setItem?.backLang
-    }
-    await db.cards.add(dataToSend)
+  async function onSubmit(data: Fields) {
+    await db.cards.add({...data,...common})
     methods.reset()
+    methods.setFocus('face')
   }
 
-  const importCards = () => {
-    uploadFile().then(res => {
-      if(res.cards as Card[]) {
-        const cards = res.cards.map(el => {
-          const {id, ..._card} = el
-          return {
-            ..._card,
-            setName: setName,
-            faceLang: setItem?.faceLang,
-            backLang: setItem?.backLang
-          }
-        })
-        db.cards.bulkAdd(cards as Card[])
-      }
-    })
-  }
-
-  const switchVisibility = (card: Card) => {
-    const isVisible = card.statistics?.visible !== false
-    db.cards.update(card.id, {statistics: {...card.statistics, visible: !isVisible}})
-  }
-
-
-
-  return (<>
-  <div className={styles.root} > 
-    <CardsMenu type="setlist" setList={setItem} cards={cards}/>
-    <button type={'button'} className={styles.importButton} onClick={importCards}>Импортировать карточки</button>
-    {cards && cards.length === 0 &&
-      <EmptyParagraph text='Тут пока нет ни одной карточки... добавьте первую!'/>
-    } 
-    
-    {cards && 
-      <div className={styles.cardsWrapper}>{
-        cards.map((card, index) => {
-          return (
-            <div key={card.id + index} className={styles.cardInfo}>
-              <p>{card.statistics?.visible}</p>
-              <p><span>{card.faceLang}:</span> {card.face} </p>
-              <p><span>{card.backLang}:</span> {card.back} </p>
-              <HideButton onClick={() => switchVisibility(card)} visible={card.statistics?.visible !== false}/>
-              <RemoveButton onClick={() => removeItem(card.id)}/>
-            </div>
-          )
-        })
-      }</div>
+  async function importCards() {
+    try {
+      const file = await uploadFile()
+      if (!Array.isArray(file.cards)) throw new Error()
+      await db.cards.bulkAdd(file.cards.map(({id,...card}:Card)=>({...card,...common})))
+    } catch {
+      alert('Не удалось загрузить карточки. Проверьте файл .ttpc.')
     }
-    {setItem &&
-      <form onSubmit={methods.handleSubmit(onSubmit)} className={styles.formWrapper}>
-        <div className={styles.form}>
+  }
 
-        <label className={styles.label} >
-          <p>Лицевая сторона <span>({setItem?.faceLang})</span></p>
-          <input type="text" {...methods.register('face', {required: true})} />
+  return <>
+    <Link className={ui.back} href="/cards/setlist">← Все наборы</Link>
+    <div className={ui.heading}>
+      <h1>{set.label}</h1>
+      <div className={ui.tools}>
+        <button type="button" className={ui.button} onClick={importCards}>↑ Загрузить карточки</button>
+        <CardsMenu type="setlist" setList={set} cards={cards}/>
+        {!!cards?.length && <Link className={ui.primary} href={`/cards/setlist/${setName}/play`}>Учить →</Link>}
+      </div>
+    </div>
+    <section className={ui.panel}>
+      <h2>Новая карточка</h2>
+      <form onSubmit={methods.handleSubmit(onSubmit)} className={ui.form}>
+        <label>Лицевая сторона · {set.faceLang}
+          <input required placeholder="Вопрос" {...methods.register('face')}/>
         </label>
-          {methods.formState.errors.face && <p className={styles.error}>Обязательное поле</p>}
-        <label  className={styles.label} >
-          <p>Обратная сторона <span>({setItem?.backLang})</span></p>
-          <input type="text" {...methods.register('back', {required: true})} />
+        <label>Обратная сторона · {set.backLang}
+          <input required placeholder="Ответ" {...methods.register('back')}/>
         </label>
-          {methods.formState.errors.back && <p className={styles.error}>Обязательное поле</p>}
-        <label className={styles.label} >
-          <p>Ссылка на изображение</p>
-          <input type="text" {...methods.register('imageLink')} />
+        <label>Ссылка на изображение
+          <input placeholder="Необязательно" {...methods.register('imageLink')}/>
         </label>
-        </div>
-        <button type="submit" className={styles.submit}>
-          Добавить карточку
-        </button>
+        <button type="submit" disabled={methods.formState.isSubmitting} className={ui.primary}>+ Добавить</button>
       </form>
-    }
-
-
-
-  </div>
-    </>
-
-  )
+    </section>
+    <p className={ui.hint}>{cards?.length ? `Карточек в наборе: ${cards.length}` : 'Добавьте первую карточку или загрузите файл .ttpc.'}</p>
+    {cards?.map(card=>{
+      const visible = card.statistics?.visible !== false
+      return <div className={styles.pair} key={card.id} data-hidden={!visible}>
+        <p><strong>{card.faceLang}</strong>{card.face}</p>
+        <p><strong>{card.backLang}</strong>{card.back}</p>
+        <div>
+          <HideButton visible={visible} onClick={()=>db.cards.update(card.id,{statistics:{...card.statistics,visible:!visible}})}/>
+          <RemoveButton onClick={()=>{if(confirm('Удалить карточку?')) db.cards.delete(card.id)}}/>
+        </div>
+      </div>
+    })}
+  </>
 }

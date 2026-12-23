@@ -1,22 +1,5 @@
-  .switchVisibility {
-    border-radius: 50%;
-    border: rgb(103, 174, 255) 1px solid;
-    width: 34px;
-    height: 34px;
-    background-color: rgba(113, 134, 255, 0.356);
-    position: absolute;
-    top: 6px;
-    right: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-
-    path {
-      color: white;
-    }
-
-    span {
-      margin: unset !important;
-    }
-  }
+button.switchVisibility {
+  display:grid;place-items:center;width:42px;height:42px;background:var(--sheet);
+  border:2px solid var(--line);border-radius:50%;font-size:20px;
+  &:hover {background:#ffda50;--fontColor:#211e24;}
+}

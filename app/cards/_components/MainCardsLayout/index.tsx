@@ -2,31 +2,29 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import styles from './layout.module.scss'
 import { db } from '../../../../components/database/db';
-import { useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
-interface Props {
-  children: React.ReactNode
-}
+const pages = [
+  ['/cards', 'Все карточки'],
+  ['/cards/setlist', 'Наборы'],
+  ['/cards/settings', 'Настройки'],
+];
 
-export default function MainCardsLayout (props: Props) {
-  const userSettings = useLiveQuery(() => db.userSettings.toArray());
-
-  useEffect(()=>{
-    if(userSettings && userSettings?.[0]?.theme) {
-      document.body.dataset.theme = userSettings?.[0]?.theme
-    }
-  }, [userSettings])
-
-
-  return (
-    <div className={styles.root}>
-      <div className={styles.navigation}>
-        <Link href={'/cards'} className={styles.link}>Все карточки</Link>
-        <Link href={'/cards/setlist'} className={styles.link}>Список наборов</Link>
-        <Link href={'/cards/settings'} className={styles.link}>Настройки</Link>
-      </div>
-      {props.children}
-    </div>
-  )
+export default function MainCardsLayout({children}: {children: React.ReactNode}) {
+  const theme = useLiveQuery(async () => (await db.userSettings.toCollection().first())?.theme);
+  const path = usePathname();
+  return <div className={styles.root} data-palette={theme || 'light'}>
+    <header>
+      <Link href="/" className={styles.brand} aria-label="TETPIC Studio">TETPIC</Link>
+      <Link href="/cards" className={styles.badge}>Cards</Link>
+      <nav aria-label="Карточки">
+        {pages.map(([href,label])=><Link key={href} href={href}
+          aria-current={path===href || (href!='/cards' && path.startsWith(href+'/')) ? 'page' : undefined}>
+          {label}
+        </Link>)}
+      </nav>
+    </header>
+    <main>{children}</main>
+  </div>
 }

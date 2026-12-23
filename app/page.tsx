@@ -1,17 +1,13 @@
-import About from "../components/aboutMe/about";
-import { Metadata } from "next";
+import { pageMetadata } from "../helpers/metadata";
+import Studio from "../components/studio/Studio";
+import Sections from "../components/studio/Sections";
 
-export const metadata: Metadata = {
-  title: 'Tetpic Studio',
-  description: 'Tetpic Studio - бесплатный сервис с мемо карточками для запоминания',
-  keywords: ['мемо-карточки', 'карточки для запоминания', "карточки", "мемо", "изучение иностранных языков"],
-  authors: {
-    name: 'tetpic',
-    url: 'https://github.com/tetpic'
-  },
-
-}
+export const metadata = pageMetadata(
+  "/",
+  "TETPIC Studio — студия веб-разработки",
+  "Разработка сайтов и веб-приложений на заказ. Портфолио разработчика, собственные проекты и npm-пакеты TETPIC Studio. Обсудите проект или предложите вакансию.",
+);
 
 export default function Page() {
-    return (<About/>)
-  }
+  return <Studio><Sections/></Studio>;
+}

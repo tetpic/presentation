@@ -1,90 +1,58 @@
-'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Card, db } from '../../../../components/database/db'
-import styles from './card.module.scss'
-import classNames from 'classnames'
-import { EyeOutlined, RightOutlined } from '@ant-design/icons'
-import Input from 'antd/es/input/Input'
+import s from './card.module.scss'
+import { EyeOutlined, RedoOutlined } from '@ant-design/icons'
 
 interface Props extends Card {
-  reverseMode?: boolean
-  hardMode? : boolean
-  onOpen?: () => void
+  reverseMode: boolean
+  hardMode: boolean
+  onOpen: () => void
 }
 
 export default function CardComponent(props: Props) {
-  const [active, setActive] = useState(props.reverseMode)
-  const [inputState, setInputState] = useState('')
-  const isRotated = useRef<boolean>(false)
+  const [flipped,setFlipped] = useState(false)
+  const [opened,setOpened] = useState(false)
+  const [wrong,setWrong] = useState(false)
+  const locked = props.hardMode && !opened
+  const back = props.reverseMode !== flipped
 
-  useEffect(()=>{
-    setActive(props.reverseMode)
-  }, [props.reverseMode])
-
-  const sendDataAndRotate = () => {
-    const views = Number(props.statistics?.views || 0) + 1
-    if(!isRotated.current) {      
-      db.cards.update(props.id, {statistics: {...props.statistics, views: views.toString()}})
-      isRotated.current = true
+  function flip() {
+    if (!opened) {
+      db.cards.update(props.id, {statistics:{...props.statistics,views:String(Number(props.statistics?.views || 0)+1)}})
+      setOpened(true)
+      props.onOpen()
     }
-    setActive(!active)
+    setFlipped(!flipped)
   }
 
-  const onClick = () => {
-    if(props.hardMode) {
-      return
-    }
-    sendDataAndRotate()
-  }
-
-  const checkWord = () => {
-    if(!props.hardMode) {
-      return
-    }
-    if(props.reverseMode) {
-      if(inputState === props.face ) {
-        sendDataAndRotate()   
-        props.onOpen?.()   
-      }
-    }
-    if(!props.reverseMode) {
-      if(inputState === props.back ) {
-        sendDataAndRotate()     
-        props.onOpen?.()   
-      }
-    }
-  }
-
-  return (<div className={styles.root} onClick={onClick}> 
-    <div className={classNames(styles.cardWrapper, active && styles.cardWrapper_active)}>
-      <div className={styles.front}>
-        <p className={styles.setName}>{props.setLabel}</p>
-        <p className={styles.lang}><span>{props.faceLang}</span></p>
-        <p className={styles.text}>{props.face}</p>
-        {props.statistics?.views &&
-          <p className={styles.views}><EyeOutlined /> {props.statistics?.views}</p>
-        }
-        {props.hardMode && !props.reverseMode &&
-          <div className={styles.hardModeInput}>
-            <Input className={styles.input} value={inputState} onChange={(e) => setInputState(e.target.value)} />
-            <button onClick={checkWord} className={styles.button}><RightOutlined /></button>
+  return <div className={s.root}>
+    <div className={s.turn} data-back={back}>
+      {[false,true].map(side=>
+        <div className={s.face} key={String(side)} aria-hidden={side!==back}>
+          <div className={s.row}>
+            <strong>{props.setLabel}</strong>
+            <span>{side?props.backLang:props.faceLang}</span>
           </div>
-        }
-      </div>
-      <div className={styles.back}>
-        <p className={styles.setName}>{props.setLabel}</p>
-        <p className={styles.lang}><span>{props.backLang}</span></p>
-        <p className={styles.text}>{props.back}</p>
-        {props.statistics?.views &&
-          <p className={styles.views}><EyeOutlined /> {props.statistics?.views}</p>
-        }
-        {props.hardMode && props.reverseMode &&
-          <div className={styles.hardModeInput}>
-            <Input className={styles.input} value={inputState} onChange={(e) => setInputState(e.target.value)} />
-            <button onClick={checkWord} className={styles.button}><RightOutlined /></button>
-          </div>
-        }
-      </div>
+          <p>{side?props.back:props.face}</p>
+          {locked && side===back ?
+            <form onSubmit={event=>{
+              event.preventDefault()
+              const answer = new FormData(event.currentTarget).get('answer')
+              if(answer===(back?props.face:props.back)) flip()
+              else setWrong(true)
+            }}>
+              <input name="answer" aria-label="Ответ" required autoComplete="off" aria-invalid={wrong}
+                placeholder="Ваш ответ" onChange={()=>setWrong(false)}/>
+              <button aria-label="Проверить ответ">→</button>
+              {wrong && <small role="alert">Попробуйте ещё раз</small>}
+            </form> :
+            <div className={s.row}>
+              <span><EyeOutlined/> {props.statistics?.views || 0}</span>
+              <button type="button" tabIndex={side===back?0:-1} disabled={locked}
+                aria-label="Перевернуть карточку" onClick={flip}><RedoOutlined/></button>
+            </div>}
+        </div>
+      )}
     </div>
-  </div>)
+  </div>
 }

@@ -1,5 +1,5 @@
 'use client'
-import styles from './menu.module.scss'
+import ui from '../../cards.module.scss'
 import { Card, db, Sets } from '../../../../components/database/db'
 import { downloadJSON } from '../utils/downloadJSON'
 
@@ -16,35 +16,22 @@ export default function CardsMenu(props: Props) {
 
       const setlist = await db.sets.toArray()
       const cards = await db.cards.toArray()
-      downloadJSON({
-        setlist: setlist,
-        cards: cards
+      await downloadJSON({
+        version: 1,
+        setlist,
+        cards,
       }, 'all_sets')
     }
     if(props.type === 'setlist') {
-      downloadJSON({
-        ...props.setList,
+      await downloadJSON({
+        setlist: [props.setList],
         cards: props.cards
       }, props.setList.label)
     }
   }
 
-  return (<div className={styles.root}> 
-  
-  {
-    props.setList && <p className={styles.title}>{props.setList?.label}</p>
-  }
-
-    {props.type === 'setlist' && props.cards?.length > 0 &&
-    <button type='button' onClick={uploadDBonDisk} className={styles.button} >
-      Экспортировать набор
-    </button> 
-    }
-    {
-      props.type === 'all' &&
-    <button type='button' onClick={uploadDBonDisk} className={styles.button} >
-      Скачать все наборы
-    </button> 
-    }
-  </div>)
+  if (props.type === 'setlist' && !props.cards?.length) return null
+  return <button type="button" onClick={uploadDBonDisk} className={ui.button}>
+    {props.type === 'all' ? '↓ Скачать все' : '↓ Скачать набор'}
+  </button>
 }

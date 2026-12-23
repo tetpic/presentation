@@ -1,0 +1,64 @@
+.paper {
+  --fontColor:#201c20;
+  min-height:100vh;
+  padding:clamp(24px,4vw,80px) 7vw 12vh;
+  background:linear-gradient(#f7eaceba,#f7eaceba),url("/images/paper-background.jpg") center top / 100% auto;
+  font:500 clamp(17px,1.45vw,24px)/1.5 Comissioner,sans-serif;
+  overflow-wrap:anywhere;
+  header,.content {max-width:1400px;margin:auto;}
+  header,nav {display:flex;align-items:center;gap:clamp(12px,3vw,64px);}
+  header {justify-content:space-between;}
+  header>a {font-size:clamp(24px,3vw,50px);font-weight:900;letter-spacing:-.06em;}
+  nav {font-size:clamp(13px,1.3vw,21px);font-weight:700;}
+  a {text-decoration:none;}
+  nav a:hover,.back:hover {text-decoration:underline;text-underline-offset:.2em;}
+}
+.content {
+  padding-top:clamp(50px,8vw,145px);
+  h1,h2 {line-height:1.04;font-weight:900;letter-spacing:-.05em;}
+  h1 {font-size:clamp(44px,13.5vw,212px);margin-bottom:5vw;}
+  h2 {font-size:clamp(36px,5vw,84px);}
+  article h1 {font-size:clamp(48px,9vw,144px);margin:24px 0;}
+  pre {background:#201c20;--fontColor:#fff8e7;padding:1.3em;overflow:auto;border-radius:12px;font-size:.85em;}
+}
+.back {font-weight:700;}
+.lead {font-size:clamp(24px,3vw,50px);max-width:35ch;line-height:1.18;font-weight:700;}
+.body,.empty {margin-top:48px;border-top:3px solid;padding-top:36px;}
+.body {
+  max-width:64ch;
+  p+p {margin-top:1em;}
+  h2 {font-size:1.6em;margin-top:1.5em;}
+}
+.empty p,.entries p {max-width:50ch;margin-top:.8em;}
+.button {
+  display:inline-block;
+  margin-top:2em;
+  border-radius:40px;
+  background:#ffda50;
+  font-weight:700;
+  padding:.72em 1.3em;
+  border:2px solid;
+  box-shadow:0 4px #201c20;
+  &:hover {background:#ff865b;}
+}
+.entries {
+  padding:0;margin:0;list-style:none;
+  border-bottom:3px solid;
+  li {border-top:3px solid;}
+  a {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4vw;padding:clamp(28px,4vw,72px) 0;}
+  .number {font:700 clamp(26px,4vw,70px) Caveat,cursive;transform:rotate(-9deg);}
+  .arrow {
+    display:grid;place-items:center;
+    width:1.8em;height:1.8em;
+    font-size:clamp(24px,4vw,66px);
+    background:#ffda50;
+    border-radius:50%;border:3px solid;
+    transition:transform .22s;
+  }
+  a:is(:hover,:focus-visible) .arrow {transform:rotate(45deg);background:#ff865b;}
+}
+@media(max-width:540px) {
+  .entries .number {display:none;}
+  .entries a {grid-template-columns:1fr auto;}
+  .paper {padding-inline:5vw;}
+}

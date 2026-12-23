@@ -82,7 +82,7 @@
 
         &_effect {
             &:after {
-                content: "mail: bull1604@yandex.ru";
+                content: attr(data-contact);
                 position: absolute;
                 top: 0;
                 left: 0;

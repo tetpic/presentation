@@ -4,138 +4,112 @@ import { Card, db, Sets } from "../../../components/database/db"
 import { useLiveQuery } from "dexie-react-hooks"
 import Link from "next/link"
 import styles from './page.module.scss'
-import EmptyParagraph from "../_components/EmptyParagraph/empty"
+import ui from "../cards.module.scss"
 import RemoveButton from "../_components/RemoveButton/removeButton"
 import { useRouter } from "next/navigation"
 import { uploadFile } from "../_components/utils/uploadFile"
 import CardsMenu from "../_components/Menu/menu"
-import { PlusOutlined } from "@ant-design/icons"
-
-interface Props {
-}
+import { useState } from "react"
 
 type FormInputs = Omit<Sets, 'id' | 'name'>
 
-
-
-export default function SetList(props: Props) {
+export default function SetList() {
   const methods = useForm<FormInputs>()
   const nav = useRouter()
   const sets = useLiveQuery(() => db.sets.toArray());
   const cards = useLiveQuery(() => db.cards.toArray());
 
+  const [message,setMessage] = useState('')
   const onSubmit: SubmitHandler<FormInputs> = async (data) => {
-    const name = encodeURI(data.label.toLowerCase())
-    await db.sets.add(
-     {
-      ...data,
-      name
-     }
-    ).catch(err=> {
-      console.warn(err)
-    })
-    methods.reset()
-    alert(`набор "${data.label}" успешно создан`)
+    const label = data.label.trim()
+    const name = encodeURIComponent(label.toLowerCase())
+    if (!label || label==='.' || label==='..') return setMessage('Введите название набора.')
+    if (sets?.some(set=>set.label.toLowerCase()===label.toLowerCase())) {
+      return setMessage('Набор с таким названием уже есть.')
+    }
+    await db.sets.add({...data,label,name})
+    nav.push('/cards/setlist/'+name+'/review')
   }
 
-  const removeSet = (set: Sets) => {
-    const confirmResponce = confirm(`Вы действительно хотите удалить набор "${set.label}"? Все связанные карточки тоже будут удалены!`) 
-    if(!confirmResponce) return
-    db.cards.where('setName').equals(set.label).delete().then(res => {
-      db.sets.delete(set.id).then(res => {
-        alert(`Набор "${set.label}" успешно удален!`)
-      })
-    })
-  }
-
-  const addCardsToSetList = (set: Sets) => {
-    nav.push('/cards/setlist/' + set.name + '/review')
-  }
-
-  const importCardSet = () => {
-    uploadFile().then(res => {
-      if(res.setlist && res.cards && res.cards.length > 0) {
-        const cards = res.cards.map(el => {
-          const {id, ..._card} = el
-          return {
-            ..._card,
-          }
-        })
-        db.cards.bulkAdd(cards as Card[])
+  async function removeSet(set: Sets) {
+    if (!confirm(`Удалить набор «${set.label}» и его карточки?`)) return
+    await db.transaction('rw',db.cards,db.sets,async ()=>{
+      await db.sets.delete(set.id)
+      if (!await db.sets.where('name').equals(set.name).count()) {
+        await db.cards.where('setName').equals(set.name).delete()
       }
-      if(res.setlist && res.setlist.length > 0) {
-        const setLists = res.setlist.map(el => {
-          const {id, ..._set} = el
-          return {
-            ..._set,
-          }
-        })
-        db.sets.bulkAdd(setLists)
-      }  
     })
   }
 
-
-  return (<div className={styles.root}> 
-    <p className={styles.title}>Список наборов</p>
-    <CardsMenu type="all"/>
-    
-    <button type={'button'} onClick={importCardSet} className={styles.importButton}>Загрузить наборы</button>
-    {sets?.length === 0 &&
-      <EmptyParagraph text='Тут пока нет ни одного набора... Но всегда можно создать первый!'/>
-    }
-
-    {sets && 
-      <div className={styles.setlist}>
-        {
-          sets?.map(set => (
-            <Link className={styles.set} key={set.id} href={'/cards/setlist/' + set.name + '/play'}>
-              <p>{set.label}</p>
-              <p><span>Язык лицевой стороны:</span> {set.faceLang}</p>
-              <p><span>Язык обратной стороны:</span> {set.backLang}</p>
-              <p><span>Количество карточек:</span> {cards?.filter(card => card.setName === set.name).length}</p>
-              <RemoveButton onClick={() => removeSet(set)}/>
-              <button className={styles.edit} onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                addCardsToSetList(set)
-              }}><PlusOutlined /></button>
-            </Link>
-          )
-          ) 
+  async function importCardSet() {
+    try {
+      const file = await uploadFile()
+      const list: Sets[] = file.setlist || (file.name && file.label ? [file] : [])
+      if (!Array.isArray(list) || !list.length || !Array.isArray(file.cards)) throw new Error()
+      const names = new Set(list.map(set=>set?.name))
+      if (names.has(undefined) || list.some(set=>!set?.label || !set?.faceLang || !set?.backLang)) throw new Error()
+      if (file.cards.some((card:Card)=>!card || typeof card.face!=='string' || typeof card.back!=='string' || !names.has(card.setName))) throw new Error()
+      await db.transaction('rw',db.sets,db.cards,async ()=>{
+        for (const {name,label,faceLang,backLang} of list) {
+          if (!name || !label) throw new Error()
+          if (!await db.sets.where('name').equals(name).count()) {
+            await db.sets.add({name,label,faceLang,backLang})
+          }
         }
-      </div>
+        await db.cards.bulkAdd(file.cards.map(({id,...card}:Card)=>card))
+      })
+      setMessage('Импорт завершён.')
+    } catch (error) {
+      setMessage(error instanceof Error && error.message==='Файл не выбран.' ? '' : 'Не удалось загрузить наборы. Проверьте файл .ttpc.')
     }
-    
+  }
 
-    <form onSubmit={methods.handleSubmit(onSubmit)} className={styles.formWrapper} >
-      <div className={styles.form}>
-      <label >
-        <p>Название набора</p>
-        <input type="text" {...methods.register('label', { required: true })} />
-      </label>
-      <label >
-        <p>Язык лицевой стороны</p>
-        <select  {...methods.register('faceLang', { required: true })} >
-          <option value="RU">Русский</option>
-          <option value="DE">Немецкий</option>
-          <option value="TR">Турецкий</option>
-          <option value="EN">Английский</option>
-          <option value="GE">Грузинский</option>
-        </select>
-      </label>
-      <label >
-        <p>Язык обратной стороны</p>
-        <select  {...methods.register('backLang', { required: true })} >
-          <option value="RU">Русский</option>
-          <option value="DE">Немецкий</option>
-          <option value="TR">Турецкий</option>
-          <option value="EN">Английский</option>
-          <option value="GE">Грузинский</option>
-        </select>
-      </label>
+  return <>
+    <div className={ui.heading}>
+      <h1>Наборы</h1>
+      <div className={ui.tools}>
+        <button type="button" onClick={importCardSet} className={ui.button}>↑ Загрузить</button>
+        {!!sets?.length && <CardsMenu type="all"/>}
       </div>
-      <button type="submit" className={styles.submit}>Создать</button>
-    </form>
-  </div>)
+    </div>
+    <section id="new" className={ui.panel}>
+      <h2>Новый набор</h2>
+      <form onSubmit={methods.handleSubmit(onSubmit)} className={ui.form}>
+        <label>Название
+          <input required placeholder="Например, Путешествия" {...methods.register('label')}/>
+        </label>
+        {(['faceLang','backLang'] as const).map(side=>
+          <label key={side}>{side==='faceLang'?'Лицевая сторона':'Обратная сторона'}
+            <select {...methods.register(side)} required defaultValue={side==='faceLang'?'EN':'RU'}>
+              <option value="RU">Русский</option>
+              <option value="DE">Немецкий</option>
+              <option value="TR">Турецкий</option>
+              <option value="EN">Английский</option>
+              <option value="GE">Грузинский</option>
+            </select>
+          </label>)}
+        <button type="submit" className={ui.primary} disabled={methods.formState.isSubmitting}>+ Создать набор</button>
+      </form>
+      {message && <p role="alert" className={ui.notice}>{message}</p>}
+    </section>
+    {sets?.length===0 && <p className={ui.hint}>Создайте набор или загрузите сохранённые наборы из файла .ttpc.</p>}
+    <div className={ui.grid}>
+      {sets?.map(set=>{
+        const href='/cards/setlist/'+set.name
+        const count=cards?.filter(card=>card.setName===set.name).length || 0
+        return <article key={set.id} className={styles.set}>
+          <div className={ui.row}>
+            <strong>{set.faceLang} → {set.backLang}</strong>
+            <RemoveButton onClick={()=>removeSet(set)}/>
+          </div>
+          <h2><Link href={href+(count?'/play':'/review')}>{set.label}</Link></h2>
+          <p>Карточек в наборе: {count}</p>
+          <div className={ui.tools}>
+            {count>0 && <Link className={ui.primary} href={href+'/play'}>Учить →</Link>}
+            <Link className={ui.button} href={href+'/review'}>{count?'Изменить':'+ Добавить карточки'}</Link>
+          </div>
+        </article>
+      })}
+    </div>
+  </>
 }

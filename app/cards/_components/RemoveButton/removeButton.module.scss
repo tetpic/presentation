@@ -1,23 +1,5 @@
-  .remove {
-    border-radius: 50%;
-    border: rgb(255, 15, 15) 1px solid;
-    width: 34px;
-    height: 34px;
-    background-color: rgb(255, 113, 113);
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-
-
-    path {
-      color: white;
-    }
-
-    span {
-      margin: unset !important;
-    }
-  }
+button.remove {
+  display:grid;place-items:center;flex-shrink:0;width:42px;height:42px;border-radius:50%;
+  background:var(--sheet);border:2px solid var(--line);
+  &:hover {background:#ff724c;--fontColor:#211e24;}
+}

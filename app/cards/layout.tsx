@@ -1,9 +1,9 @@
+import { pageMetadata } from "../../helpers/metadata";
 import { Metadata } from 'next';
 import MainCardsLayout from './_components/MainCardsLayout';
 
 export const metadata: Metadata = {
-  title: 'Tetpic Cards',
-  description: 'Tetpic Cards - бесплатный сервис с мемо карточками для запоминания',
+  ...pageMetadata("/cards", "Cards — TETPIC Studio", "Создавайте наборы карточек и повторяйте слова, формулы и ответы на вопросы прямо в браузере."),
   applicationName: 'Tetpic Cards',
   authors: {
     name: 'tetpic',

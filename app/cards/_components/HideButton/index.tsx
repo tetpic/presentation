@@ -8,7 +8,7 @@ interface Props {
 
 export default function HideButton(props: Props) {
 
-  return (<button className={styles.switchVisibility} type='button' onClick={(e) => {
+  return (<button aria-label={props.visible ? 'Скрыть карточку' : 'Показать карточку'} title={props.visible ? 'Скрыть из повторения' : 'Вернуть в повторение'} className={styles.switchVisibility} type='button' onClick={(e) => {
     e.preventDefault()
     e.stopPropagation()
     props.onClick()
